@@ -33,11 +33,26 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
 }) => {
   const isDoubles = match.settings.type === 'doubles';
 
-  // Sanitize current match player names if they match old dummy/mock data
-  const rawT1P1 = match.team1.players[0]?.name || match.team1.name || '';
+  const rawT1P1 = match.team1.players[0]?.name || '';
   const rawT1P2 = match.team1.players[1]?.name || '';
-  const rawT2P1 = match.team2.players[0]?.name || match.team2.name || '';
+  const rawT2P1 = match.team2.players[0]?.name || '';
   const rawT2P2 = match.team2.players[1]?.name || '';
+
+  const isAutoMergedT1 =
+    !match.team1.name ||
+    isForbiddenName(match.team1.name) ||
+    match.team1.name === `${rawT1P1} / ${rawT1P2}` ||
+    match.team1.name === rawT1P1 ||
+    match.team1.name === 'ฝ่ายที่ 1';
+  const isAutoMergedT2 =
+    !match.team2.name ||
+    isForbiddenName(match.team2.name) ||
+    match.team2.name === `${rawT2P1} / ${rawT2P2}` ||
+    match.team2.name === rawT2P1 ||
+    match.team2.name === 'ฝ่ายที่ 2';
+
+  const [t1TeamName, setT1TeamName] = useState(isAutoMergedT1 ? 'ทีม 1' : match.team1.name);
+  const [t2TeamName, setT2TeamName] = useState(isAutoMergedT2 ? 'ทีม 2' : match.team2.name);
 
   const [t1P1, setT1P1] = useState(isForbiddenName(rawT1P1) ? '' : rawT1P1);
   const [t1P2, setT1P2] = useState(isForbiddenName(rawT1P2) ? '' : rawT1P2);
@@ -79,13 +94,14 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    const finalT1TeamName = t1TeamName.trim() || 'ทีม 1';
+    const finalT2TeamName = t2TeamName.trim() || 'ทีม 2';
+
     if (isDoubles) {
       const p1 = t1P1.trim() || 'ผู้เล่น 1';
       const p2 = t1P2.trim() || 'คู่หู 1';
       const p3 = t2P1.trim() || 'ผู้เล่น 2';
       const p4 = t2P2.trim() || 'คู่หู 2';
-      const team1DisplayName = `${p1} / ${p2}`;
-      const team2DisplayName = `${p3} / ${p4}`;
 
       saveMultiplePlayersToRoster([
         t1P1.trim() || undefined,
@@ -93,23 +109,19 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
         t2P1.trim() || undefined,
         t2P2.trim() || undefined,
       ]);
-      onSave(team1DisplayName, team2DisplayName, serverTeam, [p1, p2], [p3, p4], adRule, changeEnds);
+      onSave(finalT1TeamName, finalT2TeamName, serverTeam, [p1, p2], [p3, p4], adRule, changeEnds);
     } else {
       const p1 = t1P1.trim() || 'ผู้เล่น 1';
       const p2 = t2P1.trim() || 'ผู้เล่น 2';
 
       saveMultiplePlayersToRoster([t1P1.trim() || undefined, t2P1.trim() || undefined]);
-      onSave(p1, p2, serverTeam, [p1], [p2], adRule, changeEnds);
+      onSave(finalT1TeamName, finalT2TeamName, serverTeam, [p1], [p2], adRule, changeEnds);
     }
     onClose();
   };
 
-  const previewT1 = isDoubles
-    ? `${t1P1.trim() || 'ผู้เล่น 1'} / ${t1P2.trim() || 'คู่หู 1'}`
-    : t1P1.trim() || 'ฝ่ายที่ 1';
-  const previewT2 = isDoubles
-    ? `${t2P1.trim() || 'ผู้เล่น 2'} / ${t2P2.trim() || 'คู่หู 2'}`
-    : t2P1.trim() || 'ฝ่ายที่ 2';
+  const previewT1 = t1TeamName.trim() || 'ทีม 1';
+  const previewT2 = t2TeamName.trim() || 'ทีม 2';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-3">
@@ -236,9 +248,18 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Player 1 / Team 1 */}
           <div className="p-3 bg-slate-950/70 rounded-xl border border-emerald-900/60 space-y-2">
-            <label className="text-xs font-semibold text-emerald-400 block">
-              {isDoubles ? '🎾 ฝ่ายที่ 1 (ทีม 1):' : '🎾 ฝ่ายที่ 1 (ผู้เล่น 1):'}
-            </label>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+              <label className="text-xs font-semibold text-emerald-400">
+                🎾 ชื่อทีม &amp; ผู้เล่นฝั่ง 1:
+              </label>
+              <input
+                type="text"
+                value={t1TeamName}
+                onChange={(e) => setT1TeamName(e.target.value)}
+                placeholder="ทีม 1 (ตั้งเองได้)"
+                className="w-full sm:w-40 px-2.5 py-1 rounded-lg bg-slate-900 border border-emerald-800/70 text-[11px] font-bold text-emerald-200 placeholder-slate-500 focus:outline-hidden focus:border-emerald-500"
+              />
+            </div>
             <div className="space-y-2">
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center w-full">
                 <input
@@ -300,9 +321,18 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
 
           {/* Player 2 / Team 2 */}
           <div className="p-3 bg-slate-950/70 rounded-xl border border-sky-900/60 space-y-2">
-            <label className="text-xs font-semibold text-sky-400 block">
-              {isDoubles ? '🎾 ฝ่ายที่ 2 (ทีม 2):' : '🎾 ฝ่ายที่ 2 (ผู้เล่น 2):'}
-            </label>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+              <label className="text-xs font-semibold text-sky-400">
+                🎾 ชื่อทีม &amp; ผู้เล่นฝั่ง 2:
+              </label>
+              <input
+                type="text"
+                value={t2TeamName}
+                onChange={(e) => setT2TeamName(e.target.value)}
+                placeholder="ทีม 2 (ตั้งเองได้)"
+                className="w-full sm:w-40 px-2.5 py-1 rounded-lg bg-slate-900 border border-sky-800/70 text-[11px] font-bold text-sky-200 placeholder-slate-500 focus:outline-hidden focus:border-sky-500"
+              />
+            </div>
             <div className="space-y-2">
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center w-full">
                 <input

@@ -33,6 +33,7 @@ import {
   wasSheetsImportedFromUrl,
 } from './services/googleSheets';
 import { sound } from './utils/soundEffects';
+import { useWakeLock } from './utils/useWakeLock';
 
 import { LandscapeScoreboard } from './components/LandscapeScoreboard';
 import { AnalyticsView } from './components/AnalyticsView';
@@ -54,15 +55,15 @@ export default function App() {
       // Purge any lingering mock names from previously cached match
       const checkMock = (name?: string) => !name || isForbiddenName(name);
       if (checkMock(saved.team1.name) || checkMock(saved.team2.name)) {
-        saved.team1.name = checkMock(saved.team1.name) ? 'ฝ่ายที่ 1' : saved.team1.name;
-        saved.team2.name = checkMock(saved.team2.name) ? 'ฝ่ายที่ 2' : saved.team2.name;
+        saved.team1.name = checkMock(saved.team1.name) ? 'ทีม 1' : saved.team1.name;
+        saved.team2.name = checkMock(saved.team2.name) ? 'ทีม 2' : saved.team2.name;
         saved.team1.players = (saved.team1.players || []).map((p, i) => ({
           ...p,
-          name: checkMock(p.name) ? (i === 0 ? 'ฝ่ายที่ 1' : 'คู่หู 1') : p.name,
+          name: checkMock(p.name) ? (i === 0 ? 'ผู้เล่น 1' : 'คู่หู 1') : p.name,
         }));
         saved.team2.players = (saved.team2.players || []).map((p, i) => ({
           ...p,
-          name: checkMock(p.name) ? (i === 0 ? 'ฝ่ายที่ 2' : 'คู่หู 2') : p.name,
+          name: checkMock(p.name) ? (i === 0 ? 'ผู้เล่น 2' : 'คู่หู 2') : p.name,
         }));
         saved.team1ServerPlayerIndex = saved.team1ServerPlayerIndex ?? 0;
         saved.team2ServerPlayerIndex = saved.team2ServerPlayerIndex ?? 0;
@@ -81,9 +82,13 @@ export default function App() {
       adRule: 'advantage',
       finalSetTiebreak: 'standard',
       courtSurface: 'hard',
+      changeEnds: false,
     };
-    return createInitialMatch(defaultSettings, 'ฝ่ายที่ 1', 'ฝ่ายที่ 2');
+    return createInitialMatch(defaultSettings, 'ผู้เล่น 1', 'ผู้เล่น 2', undefined, undefined, 'ทีม 1', 'ทีม 2');
   });
+
+  // Keep mobile screen awake while scoring
+  useWakeLock(true);
 
   // 2. Modals state
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
@@ -325,13 +330,23 @@ export default function App() {
     t2Name: string,
     t1DoublesPartner?: string,
     t2DoublesPartner?: string,
-    initialServer: 'team1' | 'team2' = 'team1'
+    initialServer: 'team1' | 'team2' = 'team1',
+    t1TeamName = 'ทีม 1',
+    t2TeamName = 'ทีม 2'
   ) => {
     if (match.pointsHistory.length > 0 || match.isFinished) {
       offlineSync.saveMatchToHistory(match);
     }
     offlineSync.clearSyncedPointIds();
-    const newMatch = createInitialMatch(settings, t1Name, t2Name, t1DoublesPartner, t2DoublesPartner);
+    const newMatch = createInitialMatch(
+      settings,
+      t1Name,
+      t2Name,
+      t1DoublesPartner,
+      t2DoublesPartner,
+      t1TeamName,
+      t2TeamName
+    );
     newMatch.currentServerTeam = initialServer;
     setMatch(newMatch);
     offlineSync.saveMatchLocally(newMatch);
@@ -360,11 +375,19 @@ export default function App() {
       offlineSync.saveMatchToHistory(match);
     }
     offlineSync.clearSyncedPointIds();
-    const t1Name = match.team1.players[0]?.name || match.team1.name;
-    const t2Name = match.team2.players[0]?.name || match.team2.name;
+    const t1Name = match.team1.players[0]?.name || 'ผู้เล่น 1';
+    const t2Name = match.team2.players[0]?.name || 'ผู้เล่น 2';
     const t1Partner = match.team1.players[1]?.name;
     const t2Partner = match.team2.players[1]?.name;
-    const newMatch = createInitialMatch(match.settings, t1Name, t2Name, t1Partner, t2Partner);
+    const newMatch = createInitialMatch(
+      match.settings,
+      t1Name,
+      t2Name,
+      t1Partner,
+      t2Partner,
+      match.team1.name || 'ทีม 1',
+      match.team2.name || 'ทีม 2'
+    );
     newMatch.currentServerTeam = match.currentServerTeam;
     setMatch(newMatch);
     offlineSync.saveMatchLocally(newMatch);

@@ -220,19 +220,13 @@ export const LandscapeScoreboard: React.FC<LandscapeScoreboardProps> = ({
               title="คลิกเพื่อแก้ไขชื่อผู้เล่น"
             >
               <div className="min-w-0 flex-1">
-                {team1.players.length > 1 ? (
-                  <h2 className="text-[11px] sm:text-xs font-black text-emerald-400 leading-tight break-words">
-                    {team1.players.map((p, idx) => (
-                      <span key={p.id || idx} className="inline-block mr-1">
-                        {p.name}
-                        {idx < team1.players.length - 1 ? ' /' : ''}
-                      </span>
-                    ))}
-                  </h2>
-                ) : (
-                  <h2 className="text-xs sm:text-sm font-black text-emerald-400 leading-tight break-words">
-                    {team1.name}
-                  </h2>
+                <h2 className="text-xs sm:text-sm font-black text-emerald-400 leading-tight break-words">
+                  {team1.name}
+                </h2>
+                {team1.players.length > 0 && (
+                  <div className="text-[9.5px] sm:text-[10.5px] text-slate-300/90 font-semibold leading-tight break-words mt-0.5">
+                    {team1.players.map((p) => p.name).join(' / ')}
+                  </div>
                 )}
               </div>
               <Edit3 className="w-3 h-3 text-slate-500 hover:text-emerald-300 shrink-0 mt-0.5" />
@@ -529,19 +523,13 @@ export const LandscapeScoreboard: React.FC<LandscapeScoreboardProps> = ({
               title="คลิกเพื่อแก้ไขชื่อผู้เล่น"
             >
               <div className="min-w-0 flex-1">
-                {team2.players.length > 1 ? (
-                  <h2 className="text-[11px] sm:text-xs font-black text-sky-400 leading-tight break-words">
-                    {team2.players.map((p, idx) => (
-                      <span key={p.id || idx} className="inline-block mr-1">
-                        {p.name}
-                        {idx < team2.players.length - 1 ? ' /' : ''}
-                      </span>
-                    ))}
-                  </h2>
-                ) : (
-                  <h2 className="text-xs sm:text-sm font-black text-sky-400 leading-tight break-words">
-                    {team2.name}
-                  </h2>
+                <h2 className="text-xs sm:text-sm font-black text-sky-400 leading-tight break-words">
+                  {team2.name}
+                </h2>
+                {team2.players.length > 0 && (
+                  <div className="text-[9.5px] sm:text-[10.5px] text-slate-300/90 font-semibold leading-tight break-words mt-0.5">
+                    {team2.players.map((p) => p.name).join(' / ')}
+                  </div>
                 )}
               </div>
               <Edit3 className="w-3 h-3 text-slate-500 hover:text-sky-300 shrink-0 mt-0.5" />

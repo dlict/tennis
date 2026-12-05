@@ -166,12 +166,16 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
             filteredMatches.map((m) => {
               const isCurrent = m.id === currentMatchId;
               const isDoubles = m.settings?.type === 'doubles';
-              const t1Label = isDoubles
-                ? m.team1.players.map((p) => p.name).join(' / ')
-                : m.team1.name;
-              const t2Label = isDoubles
-                ? m.team2.players.map((p) => p.name).join(' / ')
-                : m.team2.name;
+              const t1PlayersText = m.team1.players.map((p) => p.name).join(' / ');
+              const t2PlayersText = m.team2.players.map((p) => p.name).join(' / ');
+              const t1Label =
+                t1PlayersText && t1PlayersText !== m.team1.name
+                  ? `${m.team1.name} (${t1PlayersText})`
+                  : m.team1.name;
+              const t2Label =
+                t2PlayersText && t2PlayersText !== m.team2.name
+                  ? `${m.team2.name} (${t2PlayersText})`
+                  : m.team2.name;
               const setScoreStr = formatSetScores(m) || '0-0';
 
               return (

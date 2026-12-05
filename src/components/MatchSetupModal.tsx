@@ -19,7 +19,9 @@ interface MatchSetupModalProps {
     t2Name: string,
     t1DoublesPartner?: string,
     t2DoublesPartner?: string,
-    initialServer?: 'team1' | 'team2'
+    initialServer?: 'team1' | 'team2',
+    t1TeamName?: string,
+    t2TeamName?: string
   ) => void;
   isSheetConnected?: boolean;
   activeSheetTitle?: string | null;
@@ -41,7 +43,9 @@ export const MatchSetupModal: React.FC<MatchSetupModalProps> = ({
   const [courtSurface, setCourtSurface] = useState<'hard' | 'clay' | 'grass'>('hard');
   const [changeEnds, setChangeEnds] = useState<boolean>(false);
 
-  // Input states start empty so user types their own player names
+  // Input states start empty so user types their own player & optional team names
+  const [t1TeamName, setT1TeamName] = useState('');
+  const [t2TeamName, setT2TeamName] = useState('');
   const [t1Name, setT1Name] = useState('');
   const [t2Name, setT2Name] = useState('');
   const [t1Partner, setT1Partner] = useState('');
@@ -81,6 +85,8 @@ export const MatchSetupModal: React.FC<MatchSetupModalProps> = ({
 
   const handleStart = (e: React.FormEvent) => {
     e.preventDefault();
+    const finalT1TeamName = t1TeamName.trim() || 'ทีม 1';
+    const finalT2TeamName = t2TeamName.trim() || 'ทีม 2';
     const finalT1Name = t1Name.trim() || 'ผู้เล่น 1';
     const finalT2Name = t2Name.trim() || 'ผู้เล่น 2';
     const finalT1Partner = matchType === 'doubles' ? t1Partner.trim() || 'คู่หู 1' : undefined;
@@ -110,7 +116,9 @@ export const MatchSetupModal: React.FC<MatchSetupModalProps> = ({
       finalT2Name,
       finalT1Partner,
       finalT2Partner,
-      initialServer
+      initialServer,
+      finalT1TeamName,
+      finalT2TeamName
     );
     onClose();
   };
@@ -276,9 +284,18 @@ export const MatchSetupModal: React.FC<MatchSetupModalProps> = ({
           <div className="space-y-3">
             {/* Team 1 */}
             <div className="p-3 bg-slate-950/60 rounded-xl border border-emerald-900/50 space-y-2">
-              <span className="text-xs font-bold text-emerald-400 block">
-                {matchType === 'doubles' ? '🎾 ฝ่ายที่ 1 (ทีม 1)' : '🎾 ฝ่ายที่ 1 (ผู้เล่น 1)'}
-              </span>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                <span className="text-xs font-bold text-emerald-400">
+                  🎾 ฝ่ายที่ 1 (ค่าเริ่มต้นชื่อทีม: ทีม 1)
+                </span>
+                <input
+                  type="text"
+                  value={t1TeamName}
+                  onChange={(e) => setT1TeamName(e.target.value)}
+                  placeholder="ชื่อทีม: ทีม 1 (ตั้งเองได้)"
+                  className="w-full sm:w-44 px-2.5 py-1 rounded-lg bg-slate-900 border border-emerald-800/70 text-[11px] text-emerald-200 placeholder-slate-500 focus:outline-hidden focus:border-emerald-500"
+                />
+              </div>
               <div className="space-y-2">
                 <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center w-full">
                   <input
@@ -338,9 +355,18 @@ export const MatchSetupModal: React.FC<MatchSetupModalProps> = ({
 
             {/* Team 2 */}
             <div className="p-3 bg-slate-950/60 rounded-xl border border-sky-900/50 space-y-2">
-              <span className="text-xs font-bold text-sky-400 block">
-                {matchType === 'doubles' ? '🎾 ฝ่ายที่ 2 (ทีม 2)' : '🎾 ฝ่ายที่ 2 (ผู้เล่น 2)'}
-              </span>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                <span className="text-xs font-bold text-sky-400">
+                  🎾 ฝ่ายที่ 2 (ค่าเริ่มต้นชื่อทีม: ทีม 2)
+                </span>
+                <input
+                  type="text"
+                  value={t2TeamName}
+                  onChange={(e) => setT2TeamName(e.target.value)}
+                  placeholder="ชื่อทีม: ทีม 2 (ตั้งเองได้)"
+                  className="w-full sm:w-44 px-2.5 py-1 rounded-lg bg-slate-900 border border-sky-800/70 text-[11px] text-sky-200 placeholder-slate-500 focus:outline-hidden focus:border-sky-500"
+                />
+              </div>
               <div className="space-y-2">
                 <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center w-full">
                   <input
@@ -453,8 +479,8 @@ export const MatchSetupModal: React.FC<MatchSetupModalProps> = ({
                 onChange={(e) => setInitialServer(e.target.value as any)}
                 className="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-hidden focus:border-emerald-500"
               >
-                <option value="team1">{t1Name || 'ฝ่ายที่ 1'}</option>
-                <option value="team2">{t2Name || 'ฝ่ายที่ 2'}</option>
+                <option value="team1">{t1TeamName.trim() || 'ทีม 1'}{t1Name.trim() ? ` (${t1Name.trim()})` : ''}</option>
+                <option value="team2">{t2TeamName.trim() || 'ทีม 2'}{t2Name.trim() ? ` (${t2Name.trim()})` : ''}</option>
               </select>
             </div>
           </div>

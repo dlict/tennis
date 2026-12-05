@@ -80,7 +80,9 @@ export function createInitialMatch(
   team1Name = 'ผู้เล่น 1',
   team2Name = 'ผู้เล่น 2',
   team1DoublesPartner?: string,
-  team2DoublesPartner?: string
+  team2DoublesPartner?: string,
+  customTeam1Name?: string,
+  customTeam2Name?: string
 ): MatchState {
   const isDoubles = settings.type === 'doubles';
 
@@ -104,6 +106,11 @@ export function createInitialMatch(
       ]
     : [{ id: 'p2_1', name: team2Name, shortName: team2Name.slice(0, 4).toUpperCase() }];
 
+  const resolvedTeam1Name =
+    customTeam1Name !== undefined ? customTeam1Name.trim() || 'ทีม 1' : team1Name;
+  const resolvedTeam2Name =
+    customTeam2Name !== undefined ? customTeam2Name.trim() || 'ทีม 2' : team2Name;
+
   const doublesRotation = isDoubles
     ? initDoublesRotation(t1Players, t2Players, 'team1')
     : undefined;
@@ -116,12 +123,12 @@ export function createInitialMatch(
     settings,
     team1: {
       id: 'team1',
-      name: team1Name,
+      name: resolvedTeam1Name,
       players: t1Players,
     },
     team2: {
       id: 'team2',
-      name: team2Name,
+      name: resolvedTeam2Name,
       players: t2Players,
     },
     currentSetIndex: 0,
@@ -1371,12 +1378,12 @@ export function updatePlayerNames(
     ...state,
     team1: {
       ...state.team1,
-      name: t1Name,
+      name: t1Name.trim() || 'ทีม 1',
       players: updatedT1Players,
     },
     team2: {
       ...state.team2,
-      name: t2Name,
+      name: t2Name.trim() || 'ทีม 2',
       players: updatedT2Players,
     },
     updatedAt: Date.now(),
